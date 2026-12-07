@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Standing Skater Spin Lab</title>
+<style>
+:root{--bg:#031326;--panel:#092844;--cyan:#2ee5ff;--blue:#1689ff;--green:#49eaa4;--gold:#ffd45a;--orange:#ff9e43;--red:#ff6678;--white:#f6fbff;--muted:#a9c1d5;--line:rgba(255,255,255,.13)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--white);background:radial-gradient(circle at 50% 8%,#1b5b8d 0,#082946 36%,#020d1b 80%)}
+header{text-align:center;padding:16px 14px 10px}h1{margin:0;font-size:clamp(29px,4vw,47px)}header p{margin:6px;color:#c5dced}.cyan{color:var(--cyan)}
+.layout{width:min(1480px,96%);margin:auto;display:grid;grid-template-columns:310px minmax(500px,1fr) 330px;gap:15px}.panel{background:rgba(8,35,60,.94);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 15px 40px rgba(0,0,0,.26)}h2{font-size:18px;margin:0 0 15px}.control{margin-bottom:18px}.control label{display:flex;justify-content:space-between;font-weight:750;margin-bottom:8px}.value{color:var(--cyan)}input[type=range]{width:100%;accent-color:var(--cyan)}.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}button{border:0;border-radius:10px;padding:11px 8px;background:#174b74;color:#fff;font-weight:800;cursor:pointer}button:hover{filter:brightness(1.13)}button:disabled{opacity:.42;cursor:not-allowed}.primary{background:linear-gradient(90deg,#087cff,#00bcd8)}.gold{background:linear-gradient(90deg,#ae6500,#efa51b)}
+.stage{perspective:900px;padding:0;min-height:640px;position:relative;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 43%,#1c5a87 0,#082946 48%,#031426 100%)}.ice{position:absolute;bottom:32px;width:84%;height:130px;border-radius:50%;border:2px solid rgba(81,226,255,.33);background:radial-gradient(ellipse,rgba(168,242,255,.22),rgba(40,123,166,.08) 57%,transparent 73%);box-shadow:0 0 34px rgba(46,229,255,.13)}.axis{position:absolute;top:55px;bottom:77px;width:2px;background:linear-gradient(transparent,var(--cyan),transparent);opacity:.62}.axisLabel{position:absolute;top:39px;color:var(--cyan);font-size:11px;letter-spacing:.08em}.status{position:absolute;left:14px;top:14px;z-index:6;border-radius:20px;padding:8px 12px;background:rgba(0,0,0,.4);font-size:12px;font-weight:800}
+.spinRings{position:absolute;width:470px;height:470px;border-radius:50%;border:2px dashed rgba(46,229,255,.22)}.spinRings:before,.spinRings:after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(46,229,255,.13);inset:48px}.spinRings:after{inset:102px}.spinner{width:480px;height:520px;position:relative;z-index:4;will-change:transform;transform-style:preserve-3d;transform-origin:50% 50%;filter:drop-shadow(0 15px 11px rgba(0,0,0,.32))}.skaterSvg{width:100%;height:100%;overflow:visible;filter:drop-shadow(10px 10px 9px rgba(0,0,0,.25))}.armGroup{transition:transform .05s linear}.weightShape{transition:opacity .2s,transform .2s}.radiusGuide{stroke:var(--gold);stroke-width:2;stroke-dasharray:6 5;opacity:.78}.radiusLabel{fill:var(--gold);font-size:13px;font-weight:800}.joint{fill:#13a7ed}.skin{fill:#e9b08f}.suit{fill:url(#suitGrad)}.dark{fill:#12314d}.blade{stroke:#d9f7ff;stroke-width:5;stroke-linecap:round}.comDot{fill:var(--gold);filter:drop-shadow(0 0 7px var(--gold))}.comLabel{fill:var(--gold);font-weight:800;font-size:12px}
+.challengeHud{position:absolute;right:13px;top:13px;z-index:8;width:min(285px,46%);padding:11px;border-radius:13px;background:rgba(2,14,28,.88);border:1px solid rgba(255,212,90,.35);display:none}.challengeHud.show{display:block}.hudRow{display:flex;justify-content:space-between;margin:3px 0}.hudRow strong{color:var(--gold)}.timer{font-size:25px}.hudMsg{font-size:12px;line-height:1.35;color:#d4e5f3;margin-top:5px}
+.metrics{display:grid;gap:9px}.metric{padding:11px;border-radius:11px;background:rgba(0,0,0,.23);border:1px solid var(--line)}.metric small{display:block;color:var(--muted)}.metric strong{font-size:23px;color:var(--cyan)}.metric.locked strong{color:var(--green)}.info,.challengeBox,.result{margin-top:12px;padding:12px;border-radius:10px;background:#061a2e;border-left:4px solid var(--cyan);font-size:13px;line-height:1.45}.challengeBox,.result{border-left-color:var(--gold)}.challengeBox h3,.result h3{margin:0 0 7px;color:var(--gold)}.eq{text-align:center;font-size:20px;font-weight:900;margin:7px}.comparison{text-align:center;margin-top:12px;padding:11px;border-radius:10px;background:#061a2e}.faster{color:var(--green)}.slower{color:var(--orange)}.stars{font-size:20px;color:var(--gold);letter-spacing:2px}.pulse{animation:pulse .55s ease 2}@keyframes pulse{50%{transform:scale(1.035)}}
+@media(max-width:1100px){.layout{grid-template-columns:1fr}.stage{min-height:600px}}@media(max-width:570px){.layout{width:98%}.stage{min-height:530px}.spinner{scale:.76}.challengeHud{top:48px;right:7px;width:210px}}
+</style>
+</head>
+<body>
+<header><h1>⛸️ <span class="cyan">STANDING SKATER SPIN LAB</span></h1><p>Spin around the longitudinal axis: move mass inward and watch angular velocity change</p></header>
+<main class="layout">
+<section class="panel">
+<h2>🎛️ Experiment Controls</h2>
+<div class="control"><label>Arm Position <span class="value" id="armRead">100% extended</span></label><input id="arms" type="range" min="0" max="100" value="100"><div class="ends"><span>Tucked</span><span>Extended</span></div></div>
+<div class="control"><label>Hand Weight <span class="value"><span id="weightRead">0.0</span> kg each</span></label><input id="weights" type="range" min="0" max="5" step="0.5" value="0"><div class="ends"><span>0 kg</span><span>5 kg</span></div></div>
+<div class="control"><label>Initial Spin <span class="value"><span id="spinRead">2.0</span> rad/s</span></label><input id="spin" type="range" min="0.5" max="5" step="0.1" value="2"><div class="ends"><span>0.5</span><span>5.0 rad/s</span></div></div>
+<div class="buttons"><button class="primary" id="setStart">Set Start</button><button id="tuckBtn">Tuck!</button><button id="extendBtn">Extend</button><button id="pauseBtn">Pause</button><button id="slowBtn">½ Speed View</button><button id="resetBtn">Reset</button></div>
+<div class="challengeBox"><h3>🏆 Fastest-Spin Challenge</h3><p>You have 20 seconds. Choose a starting spin and hand weight, set the start while extended, then pull the weights into the chest.</p><button class="gold" id="challengeBtn">Start Challenge</button></div>
+</section>
+<section class="panel stage">
+<div class="status" id="status">▶ SPINNING</div><div class="axis"></div><div class="axisLabel">LONGITUDINAL AXIS OF ROTATION</div><div class="ice"></div><div class="spinRings"></div>
+<div class="challengeHud" id="hud"><div class="hudRow"><span>TIME</span><strong class="timer" id="timer">20.0</strong></div><div class="hudRow"><span>BEST SPIN</span><strong><span id="best">0.00</span> rad/s</strong></div><div class="hudMsg">Set the start with arms extended, then press Tuck!</div></div>
+<div id="threeWrap" style="width:100%;height:590px;position:relative;z-index:4"><canvas id="threeCanvas" style="width:100%;height:100%;display:block"></canvas></div>
+</section>
+<section class="panel"><h2>📊 Live Physics</h2><div class="metrics"><div class="metric"><small>Rotational Inertia (I)</small><strong id="inertia">--</strong><small>kg·m²</small></div><div class="metric"><small>Angular Velocity (ω)</small><strong id="omega">--</strong><small>rad/s</small></div><div class="metric locked"><small>Angular Momentum (L) 🔒</small><strong id="momentum">--</strong><small>kg·m²/s</small></div><div class="metric"><small>Spin Rate</small><strong id="rpm">--</strong><small>RPM</small></div><div class="metric"><small>Hand Radius</small><strong id="radius">--</strong><small>m from axis</small></div></div>
+<div class="info"><div class="eq">L = Iω</div>With negligible external torque, angular momentum remains constant. Bringing the weights toward the longitudinal axis reduces <b>I</b>, so <b>ω</b> increases.<div class="eq">I₁ω₁ = I₂ω₂</div></div><div class="comparison" id="comparison">Set your starting condition and experiment.</div><div class="result" id="result" hidden><h3 id="resultTitle">Challenge result</h3><div class="stars" id="stars"></div><p id="resultText"></p><button class="gold" id="againBtn">Play Again</button></div></section>
+</main>
+<script>
+/* Load Three.js before starting the lab. Multiple CDNs are tried because
+   SharePoint/Edge srcdoc previews sometimes block one provider. */
+const THREE_CDNS = [
+  "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js",
+  "https://unpkg.com/three@0.160.0/build/three.min.js"
+];
+function loadThree(index=0){
+  return new Promise((resolve,reject)=>{
+    if(window.THREE) return resolve();
+    if(index>=THREE_CDNS.length) return reject(new Error("Three.js was blocked by this preview."));
+    const tag=document.createElement("script");
+    tag.src=THREE_CDNS[index]; tag.crossOrigin="anonymous";
+    tag.onload=()=>window.THREE?resolve():loadThree(index+1).then(resolve,reject);
+    tag.onerror=()=>{tag.remove();loadThree(index+1).then(resolve,reject)};
+    document.head.appendChild(tag);
+  });
+}
+function showLoadError(){
+ const wrap=document.getElementById("threeWrap");
+ wrap.innerHTML=`<div style="margin:90px auto;max-width:430px;padding:22px;border-radius:14px;background:#061a2e;border:1px solid rgba(255,255,255,.15);text-align:center;line-height:1.55"><b style="color:#ffd45a">3D library blocked by the SharePoint preview</b><br><br>Download this HTML and open it directly in Edge, or publish it through GitHub Pages. The SharePoint <code>about:srcdoc</code> preview can block external scripts.</div>`;
+}
+loadThree().then(startLab).catch(err=>{console.error(err);showLoadError()});
+function startLab(){
+const $=id=>document.getElementById(id),arms=$('arms'),weights=$('weights'),spin=$('spin');
+let running=true,slow=false,last=performance.now(),startI=0,startW=2,L=0,w=2,challenge=false,challengeStart=0,best=0,challengeSet=false,armTarget=100,animatingArms=false;
+const BODY_I=1.25,ARM_MASS=4;
+function handRadius(){return .20+.65*(+arms.value/100)}
+function calcI(){const r=handRadius(),m=+weights.value;return BODY_I+2*ARM_MASS*r*r+2*m*r*r}
+function setStart(){startI=calcI();startW=+spin.value;L=startI*startW;w=startW;challengeSet=true;updatePhysics();$('comparison').innerHTML='<span class="faster">STARTING CONDITION SET</span><br>Angular momentum is now conserved.'}
+function updatePhysics(){const I=calcI();w=L/I;$('inertia').textContent=I.toFixed(2);$('omega').textContent=w.toFixed(2);$('momentum').textContent=L.toFixed(2);$('rpm').textContent=(w*60/(2*Math.PI)).toFixed(1);$('radius').textContent=handRadius().toFixed(2);const ch=(w-startW)/startW*100;$('comparison').innerHTML=Math.abs(ch)<1?'Spin speed is approximately the <b>same</b> as the start.':ch>0?`<span class="faster">▲ ${ch.toFixed(0)}% FASTER</span><br>than the starting condition`:`<span class="slower">▼ ${Math.abs(ch).toFixed(0)}% SLOWER</span><br>than the starting condition`;if(challenge&&challengeSet)best=Math.max(best,w);$('best').textContent=best.toFixed(2)}
+// TRUE 3D WEBGL SCENE
+const canvas=$('threeCanvas'),renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,2.55,8.7);camera.lookAt(0,2.35,0);
+scene.add(new THREE.HemisphereLight(0xdff8ff,0x16334d,2.0));const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(4,7,5);key.castShadow=true;scene.add(key);const rim=new THREE.DirectionalLight(0x26dfff,2);rim.position.set(-5,4,-4);scene.add(rim);
+const ice=new THREE.Mesh(new THREE.CylinderGeometry(3.7,3.7,.08,72),new THREE.MeshStandardMaterial({color:0xb9efff,roughness:.25,metalness:.12,transparent:true,opacity:.52}));ice.position.y=.02;ice.receiveShadow=true;scene.add(ice);
+const axisMat=new THREE.LineBasicMaterial({color:0x2ee5ff,transparent:true,opacity:.65}),axisGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,.08,0),new THREE.Vector3(0,5.2,0)]);scene.add(new THREE.Line(axisGeo,axisMat));
+const skater=new THREE.Group();scene.add(skater);const blue=new THREE.MeshStandardMaterial({color:0x139bdd,roughness:.4,metalness:.08}),dark=new THREE.MeshStandardMaterial({color:0x102b45,roughness:.7}),skin=new THREE.MeshStandardMaterial({color:0xeab18f,roughness:.65}),hair=new THREE.MeshStandardMaterial({color:0x3b241c,roughness:.85}),white=new THREE.MeshStandardMaterial({color:0xf1f4f6,roughness:.4}),metal=new THREE.MeshStandardMaterial({color:0x343c44,roughness:.22,metalness:.85}),gold=new THREE.MeshStandardMaterial({color:0xffd45a,emissive:0x5a3d00,emissiveIntensity:.6});
+function mesh(g,m,x,y,z){const q=new THREE.Mesh(g,m);q.position.set(x,y,z);q.castShadow=true;q.receiveShadow=true;skater.add(q);return q}
+const torso=mesh(new THREE.CapsuleGeometry(.52,1.15,8,18),blue,0,3.05,0);torso.scale.set(1,.95,.58);const head=mesh(new THREE.SphereGeometry(.35,28,20),skin,0,4.35,0);head.scale.z=.9;mesh(new THREE.SphereGeometry(.37,24,16,0,Math.PI*2,0,Math.PI*.47),hair,0,4.46,-.03);mesh(new THREE.SphereGeometry(.18,20,14),hair,.10,4.75,-.03);
+const hips=mesh(new THREE.SphereGeometry(.48,22,16),dark,0,2.25,0);hips.scale.set(1,.65,.7);
+function limbBetween(parent,a,b,r,mat){const d=new THREE.Vector3().subVectors(b,a),len=d.length(),g=new THREE.CylinderGeometry(r,r*.92,len,16),q=new THREE.Mesh(g,mat);q.position.copy(a).add(b).multiplyScalar(.5);q.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());q.castShadow=true;parent.add(q);return q}
+// legs upright, one supporting skate, one slightly behind
+limbBetween(skater,new THREE.Vector3(-.19,2.22,0),new THREE.Vector3(-.16,.8,.02),.15,dark);limbBetween(skater,new THREE.Vector3(.19,2.22,0),new THREE.Vector3(.33,.88,-.25),.15,dark);mesh(new THREE.BoxGeometry(.32,.42,.55),white,-.16,.55,.08);mesh(new THREE.BoxGeometry(.32,.42,.55),white,.36,.64,-.15);mesh(new THREE.BoxGeometry(.05,.05,.8),metal,-.16,.29,.10);const raisedBlade=mesh(new THREE.BoxGeometry(.05,.05,.8),metal,.36,.39,-.15);raisedBlade.rotation.z=-.08;
+const shoulderL=new THREE.Group(),shoulderR=new THREE.Group();shoulderL.position.set(-.48,3.55,0);shoulderR.position.set(.48,3.55,0);skater.add(shoulderL,shoulderR);
+function buildArm(parent,side){const upper=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,.72,14),blue);upper.castShadow=true;parent.add(upper);const elbow=new THREE.Mesh(new THREE.SphereGeometry(.14,16,12),blue);parent.add(elbow);const forePivot=new THREE.Group();parent.add(forePivot);const fore=new THREE.Mesh(new THREE.CylinderGeometry(.095,.11,.68,14),blue);fore.castShadow=true;forePivot.add(fore);const hand=new THREE.Mesh(new THREE.SphereGeometry(.14,16,12),skin);forePivot.add(hand);const weight=new THREE.Group();const bar=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.38,12),metal);bar.rotation.z=Math.PI/2;weight.add(bar);[-.17,.17].forEach(x=>{const plate=new THREE.Mesh(new THREE.CylinderGeometry(.10,.10,.07,16),metal);plate.rotation.z=Math.PI/2;plate.position.x=x;weight.add(plate)});forePivot.add(weight);return {upper,elbow,forePivot,fore,hand,weight,side}}
+const armL=buildArm(shoulderL,-1),armR=buildArm(shoulderR,1);
+function poseArm(A,ext){const s=A.side, shoulder=A.side<0?shoulderL:shoulderR;const upperAng=(.15+.95*(1-ext))*s;shoulder.rotation.z=upperAng;A.upper.position.set(s*.34,0,0);A.upper.rotation.z=-s*Math.PI/2;A.elbow.position.set(s*.70,0,0);A.forePivot.position.set(s*.70,0,0);A.forePivot.rotation.z=(-1.55*(1-ext))*s;A.fore.position.set(s*.31,0,0);A.fore.rotation.z=-s*Math.PI/2;A.hand.position.set(s*.65,0,0);A.weight.position.set(s*.76,0,0);A.weight.visible=+weights.value>0;const sc=.72+(+weights.value)/10;A.weight.scale.setScalar(sc)}
+function updatePose(){const e=+arms.value/100;poseArm(armL,e);poseArm(armR,e);$('armRead').textContent=`${arms.value}% extended`;$('weightRead').textContent=(+weights.value).toFixed(1)}
+const com=mesh(new THREE.SphereGeometry(.075,16,12),gold,0,2.75,.42);
+function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()} addEventListener('resize',resize);resize();
+function moveArms(t){armTarget=t;animatingArms=true}
+function animate(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(animatingArms){const cur=+arms.value,d=armTarget-cur;if(Math.abs(d)<.6){arms.value=armTarget;animatingArms=false}else arms.value=cur+d*Math.min(1,dt*3.4);updatePose();updatePhysics()}if(running)skater.rotation.y+=w*(slow?.5:1)*dt;if(challenge){const left=Math.max(0,20-(now-challengeStart)/1000);$('timer').textContent=left.toFixed(1);if(left<=0)finishChallenge()}renderer.render(scene,camera);requestAnimationFrame(animate)}
+function inertiaAt(ext,m){const r=.20+.65*(ext/100);return BODY_I+2*ARM_MASS*r*r+2*m*r*r}
+function startChallenge(){challenge=true;challengeSet=false;best=0;challengeStart=performance.now();arms.value=100;weights.value=0;spin.value=2;running=true;slow=false;$('hud').classList.add('show');$('result').hidden=true;$('challengeBtn').disabled=true;updatePose();$('spinRead').textContent='2.0';setStart();challengeSet=false;$('comparison').textContent='Challenge active: choose settings, set the start, then tuck!'}
+function finishChallenge(){if(!challenge)return;challenge=false;$('hud').classList.remove('show');$('challengeBtn').disabled=false;const max=(inertiaAt(100,5)*5)/inertiaAt(0,5),ratio=Math.min(1,best/max);let stars,title,text;if(ratio>=.9){stars='★★★★★';title='Elite Spin!';text=`${best.toFixed(2)} rad/s. Excellent use of mass distribution.`}else if(ratio>=.7){stars='★★★★☆';title='Excellent Spin';text=`${best.toFixed(2)} rad/s. Try greater starting speed or heavier hand weights.`}else if(ratio>=.5){stars='★★★☆☆';title='Good Investigation';text=`${best.toFixed(2)} rad/s. Set the start while fully extended, then tuck completely.`}else{stars='★★☆☆☆';title='Keep Experimenting';text=`${best.toFixed(2)} rad/s. Add weights while extended, set the start, then pull them to the chest.`}$('stars').textContent=stars;$('resultTitle').textContent=title;$('resultText').textContent=text;$('result').hidden=false}
+arms.oninput=()=>{animatingArms=false;updatePose();updatePhysics()};weights.oninput=()=>{updatePose();updatePhysics()};spin.oninput=()=>{$('spinRead').textContent=(+spin.value).toFixed(1)};$('setStart').onclick=setStart;$('tuckBtn').onclick=()=>moveArms(0);$('extendBtn').onclick=()=>moveArms(100);$('pauseBtn').onclick=function(){running=!running;this.textContent=running?'Pause':'Resume';$('status').textContent=running?'▶ SPINNING':'⏸ PAUSED'};$('slowBtn').onclick=function(){slow=!slow;this.textContent=slow?'Normal Speed View':'½ Speed View'};$('resetBtn').onclick=()=>{challenge=false;$('hud').classList.remove('show');$('challengeBtn').disabled=false;arms.value=100;weights.value=0;spin.value=2;running=true;slow=false;animatingArms=false;$('pauseBtn').textContent='Pause';$('slowBtn').textContent='½ Speed View';$('status').textContent='▶ SPINNING';updatePose();$('spinRead').textContent='2.0';setStart()};$('challengeBtn').onclick=startChallenge;$('againBtn').onclick=startChallenge;
+updatePose();setStart();requestAnimationFrame(animate);
+}
+</script>
+</body>
+</html>
